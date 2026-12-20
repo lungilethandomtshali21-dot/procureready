@@ -1,6 +1,1361 @@
-<!doctype html><html lang="en-ZA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProcureReady</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f8f9f6;color:#26332f;font:16px/1.6 system-ui,sans-serif}aside{width:245px;background:white;border-right:1px solid #e1e7e2;padding:24px;position:fixed;height:100vh;overflow:auto}h1,h2,h3{line-height:1.25}h1{font-size:30px}h2{font-size:22px}small,.muted{color:#52645c}nav button{display:block;width:100%;text-align:left;background:none;color:#34483e;padding:10px;border:0;border-radius:8px;font:inherit;cursor:pointer}nav button.active,nav button:hover{background:#e5efe9}main{margin-left:245px;padding:32px;max-width:1400px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:white;border:1px solid #dfe6e0;border-radius:12px;padding:20px;margin-bottom:16px}.hero{background:#e5efe9;border-radius:12px;padding:24px;margin-bottom:20px}button.primary{background:#244b40;color:white;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;font:inherit}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #557e69;outline-offset:2px}label{display:block;margin:10px 0}input,textarea,select{display:block;width:100%;padding:11px;border:1px solid #aebeb4;border-radius:7px;font:inherit;background:white}textarea{min-height:110px}header{display:flex;justify-content:space-between;align-items:center;gap:10px} .notice{border-left:3px solid #a17a38;padding:10px;background:#fff8eb} .tag{font-size:13px;color:#52645c} @media(max-width:760px){aside{position:static;width:auto;height:auto;padding:14px}nav{display:flex;overflow:auto;gap:5px}nav button{white-space:nowrap;width:auto}main{margin:0;padding:16px}} </style><aside><h2 style="color:#244b40">ProcureReady</h2><small>Prepare. Deliver. Grow.</small><nav id="nav"></nav></aside><main><header><small>YOUR BUSINESS WORKSPACE</small><small>Local preview · Free plan</small></header><div id="view"></div></main><script>
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let data;try{data=JSON.parse(localStorage.getItem('pr-demo-v1'))||{}}catch{data={}};data.profile??={};data.records??={};data.usage??=0;data.month??=new Date().toISOString().slice(0,7);if(data.month!==new Date().toISOString().slice(0,7)){data.month=new Date().toISOString().slice(0,7);data.usage=0}const save=()=>localStorage.setItem('pr-demo-v1',JSON.stringify(data));const pages=['Overview','Assistant','Business profile','Tender opportunities','Bid workspace','Awarded contracts','Delivery preparation','Supplier performance','Financial administration','Document register','Calendar & reminders','Learning centre','Membership & orders','Founder overview'];let current='Overview';const card=(t,b)=>`<section class="card"><h3>${t}</h3>${b}</section>`;const btn=(t,p)=>`<button class="primary" onclick="go('${p}')">${t}</button>`;function go(p){current=p;render()}function field(n,v='',type='text'){return `<label>${esc(n)}<input name="${esc(n)}" type="${type}" value="${esc(v)}"></label>`}function recordPage(fields,desc){let rows=data.records[current]||[];return `<p>${desc}</p>${card('Add a record',`<form id="record">${fields.map(f=>field(f[0], '',f[1]||'text')).join('')}<button class="primary">Save record</button></form>`)}${rows.map((r,i)=>card(esc(Object.values(r)[0]),Object.entries(r).map(([k,v])=>`<div><small>${esc(k)}</small> ${esc(v)}</div>`).join('')+`<button onclick="removeRecord(${i})">Remove</button>`)).join('')||'<p class="muted">No records yet.</p>'}`}
-function removeRecord(i){data.records[current].splice(i,1);save();render()}const specs={'Tender opportunities':[[['Tender title'],['Buyer'],['Closing date','date'],['Official source URL','url']],'Record opportunities from official sources. Live feed is not connected.'],'Bid workspace':[[['Requirement'],['Source page'],['Evidence required'],['Status']],'Trace each requirement to its original source. Confirm mandatory requirements before submission.'],'Awarded contracts':[[['Contract title'],['Buyer'],['Contract value','number'],['Delivery deadline','date'],['Authorisation status']],'Confirm the signed contract or purchase order before committing expenditure.'],'Delivery preparation':[[['Milestone'],['Owner'],['Due date','date'],['Dependency'],['Evidence of completion']],'Work backwards from the delivery deadline; confirm resources, quality and acceptance.'],'Supplier performance':[[['Contract'],['Performance measure'],['Evidence'],['Improvement action']],'Maintain a private evidence-based performance record.'],'Financial administration':[[['Reference'],['Document type (PO/POD/GRV/invoice)'],['Amount','number'],['Due date','date'],['Status']],'Track documentation and payment milestones; this is not accounting software.'],'Document register':[[['Document name'],['Expiry date','date'],['Status']],'Register metadata only. Do not enter confidential information in this local preview.'],'Calendar & reminders':[[['Milestone'],['Due date','date'],['Action']],'Record deadlines locally. Email and WhatsApp sending are not connected.']};
-function render(){ $('nav').innerHTML=pages.map(p=>`<button class="${p===current?'active':''}" onclick="go('${p}')">${p}</button>`).join('');let html=`<h1>${current}</h1>`;if(specs[current])html+=recordPage(...specs[current]);else if(current==='Overview')html+=`<div class="hero"><h2>Welcome${data.profile['Business name']?', '+esc(data.profile['Business name']):''}.</h2><p>Focus on what matters to your business today.</p>${btn('Complete business profile','Business profile')}</div><div class="grid">${['Tender opportunities','Bid workspace','Delivery preparation','Assistant'].map(p=>card(p,btn('Open workspace',p))).join('')}</div>`;else if(current==='Business profile')html+=card('Understand your business',`<form id="profile">${['Business name','Industry','Capabilities','Experience','Operating region','Business objectives'].map(n=>field(n,data.profile[n])).join('')}<button class="primary">Save profile</button></form>`);else if(current==='Assistant')html+=card('Guided learning assistant',`<p>${data.usage} of 10 local demonstration enquiries used this month.</p><p class="notice">Rule-based guidance only. No AI service is connected.</p>${data.usage>=10?`<h3>You have reached your free allowance.</h3><p>Your records remain accessible.</p>${btn('Explore plans','Membership & orders')}`:`<label>Choose a topic<select id="topic"><option>Bid preparation</option><option>Contract delivery</option><option>Supplier performance</option></select></label><button class="primary" onclick="guide()">Get guidance</button>`}<div id="answer" aria-live="polite"></div>`);else if(current==='Learning centre')html+=['Read mandatory instructions and trace evidence to each requirement.','Confirm authority, resources and cash flow before mobilisation.','Keep delivery evidence and reconcile acceptance before invoicing.','Communicate risks early and document corrective actions.'].map((x,i)=>card('Lesson '+(i+1),`<p>${x}</p>`)).join('');else if(current==='Membership & orders')html+=`<p class="notice">Proposed prices. Payments and subscriptions are not connected.</p><div class="grid">${[['Free','R0'],['Essential','R199/month'],['Professional','R399/month'],['Supplier','R799/month'],['Business readiness','R450'],['Guided bid','R850'],['Professional bid support','R1,650'],['Contract mobilisation','From R2,500'],['JV guidance','From R3,500'],['Specialist consultancy','From R5,500']].map(([n,p])=>card(n,`<h2>${p}</h2>`)).join('')}</div>`;else html+=card('Local workspace activity',Object.entries(data.records).map(([k,v])=>`<p>${esc(k)}: ${v.length}</p>`).join('')+'<p>Not a live founder dashboard. No customer accounts are connected.</p>');$('view').innerHTML=html; if($('profile'))$('profile').onsubmit=e=>{e.preventDefault();data.profile=Object.fromEntries(new FormData(e.target));save();go('Overview')};if($('record'))$('record').onsubmit=e=>{e.preventDefault();const r=Object.fromEntries(new FormData(e.target));if(!Object.values(r)[0].trim())return; (data.records[current]??=[]).push(r);save();render()}}
-function guide(){let t=$('topic').value;data.usage++;save();render();$('answer').textContent=({'Bid preparation':'Identify mandatory requirements, source pages, evidence and signatures. Set an internal deadline before closing.','Contract delivery':'Verify authorisation, confirm funding and stock, plan backwards from delivery and identify acceptance evidence.','Supplier performance':'Track timeliness, quality, communication and corrective actions using evidence.'})[t]};render();</script></html>
+
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#244B40">
+<title>ProcureReady | Your Business Companion</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='5' y='5' width='90' height='90' rx='23' fill='%23244B40'/%3E%3Cpath d='M29 76V25H51C79 25 79 55 51 55H29' stroke='white' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Cpath d='M49 69L61 81L84 55' stroke='%23A9CEB9' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<style>
+:root {
+    --forest: #244B40;
+    --sage: #568873;
+    --mint: #E5EFE9;
+    --ivory: #F8F9F6;
+    --white: #FFFFFF;
+    --charcoal: #26332F;
+    --muted: #65736D;
+    --gold: #C6A46C;
+    --border: #DFE6E0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--ivory);
+    color: var(--charcoal);
+    font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+aside {
+    width: 250px;
+    background: white;
+    border-right: 1px solid var(--border);
+    padding: 24px 18px;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 5px;
+}
+
+.brand svg {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+}
+
+.brand strong {
+    font-size: 21px;
+    letter-spacing: -0.8px;
+    color: var(--forest);
+}
+
+.brand-tag {
+    display: block;
+    font-size: 10px;
+    margin-bottom: 30px;
+    color: var(--muted);
+}
+
+.nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin: 18px 10px 8px;
+}
+
+nav button {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #34483E;
+    padding: 11px;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+    margin-bottom: 3px;
+    font-size: 13px;
+}
+
+nav button:hover,
+nav button.active {
+    background: var(--mint);
+    color: var(--forest);
+}
+
+nav button.active {
+    font-weight: 600;
+}
+
+nav svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+main {
+    margin-left: 250px;
+    padding: 30px 36px;
+    max-width: 1600px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    margin-bottom: 25px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+}
+
+.plan-label {
+    background: var(--mint);
+    color: var(--forest);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+h1, h2, h3 {
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+h1 {
+    font-size: 29px;
+    margin-bottom: 22px;
+}
+
+h2 {
+    font-size: 23px;
+}
+
+h3 {
+    font-size: 17px;
+}
+
+small, .muted {
+    color: var(--muted);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.hero {
+    background: var(--mint);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.hero-copy {
+    flex: 1;
+}
+
+.hero h2 {
+    font-size: 30px;
+    color: var(--forest);
+    margin: 10px 0;
+}
+
+.hero p {
+    color: #42574D;
+    max-width: 470px;
+}
+
+.hero-art {
+    width: 42%;
+    max-width: 360px;
+}
+
+.hero-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.module-art {
+    display: block;
+    width: 100%;
+    border-radius: 9px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.module-art svg {
+    width: 100%;
+    height: 145px;
+    display: block;
+}
+
+.module-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.module-card h3 {
+    margin: 0 0 8px;
+}
+
+.module-card p {
+    color: var(--muted);
+    font-size: 13px;
+    flex: 1;
+    margin-top: 0;
+}
+
+.module-card button {
+    width: 100%;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+button.primary {
+    background: var(--forest);
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 18px;
+    min-height: 44px;
+    font-size: 14px;
+}
+
+button.primary:hover {
+    background: #356451;
+}
+
+button.secondary {
+    background: white;
+    color: var(--forest);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 8px;
+    min-height: 44px;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--sage);
+    outline-offset: 2px;
+}
+
+label {
+    display: block;
+    margin: 15px 0;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+input, textarea, select {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 1px solid #B8C8BE;
+    border-radius: 8px;
+    font: inherit;
+    color: var(--charcoal);
+    background: white;
+}
+
+textarea {
+    min-height: 110px;
+}
+
+.notice {
+    border-left: 3px solid var(--gold);
+    padding: 12px 16px;
+    background: #FFF8EB;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.stat {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--forest);
+    margin: 6px 0;
+}
+
+.record-row {
+    padding: 7px 0;
+    border-bottom: 1px solid #F0F2EF;
+}
+
+.record-row small {
+    display: block;
+}
+
+.progress-track {
+    height: 7px;
+    background: #E3E9E4;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-fill {
+    background: var(--sage);
+    height: 100%;
+    border-radius: 20px;
+}
+
+.answer {
+    margin-top: 18px;
+    background: var(--mint);
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.answer:empty {
+    display: none;
+}
+
+footer {
+    padding: 28px 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+@media(max-width: 760px) {
+    aside {
+        position: static;
+        width: auto;
+        height: auto;
+        padding: 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+        padding-bottom: 5px;
+    }
+
+    nav button {
+        white-space: nowrap;
+        width: auto;
+        min-height: 44px;
+    }
+
+    .nav-label {
+        display: none;
+    }
+
+    .brand-tag {
+        margin-bottom: 12px;
+    }
+
+    main {
+        margin: 0;
+        padding: 18px;
+    }
+
+    .hero {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 22px;
+    }
+
+    .hero h2 {
+        font-size: 25px;
+    }
+
+    .hero-art {
+        width: 100%;
+        max-width: none;
+    }
+
+    .hero-art svg {
+        max-height: 180px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        flex-wrap: wrap;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside>
+    <div class="brand">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="5" y="5" width="90" height="90"
+                rx="23" fill="#244B40"/>
+            <path d="M29 76V25H51C79 25 79 55 51 55H29"
+                stroke="white" stroke-width="8"
+                fill="none" stroke-linecap="round"/>
+            <path d="M49 69L61 81L84 55"
+                stroke="#A9CEB9" stroke-width="7"
+                fill="none" stroke-linecap="round"
+                stroke-linejoin="round"/>
+        </svg>
+        <strong>ProcureReady</strong>
+    </div>
+
+    <small class="brand-tag">
+        Be prepared. Be reliable. Be valuable.
+    </small>
+
+    <div class="nav-label">YOUR WORKSPACE</div>
+    <nav id="nav" aria-label="Main navigation"></nav>
+</aside>
+
+<main>
+    <header>
+        <span class="eyebrow">YOUR BUSINESS WORKSPACE</span>
+        <span class="plan-label">Local preview · Free plan</span>
+    </header>
+
+    <div id="view"></div>
+
+    <footer>
+        ProcureReady &copy; <span id="year"></span>
+        · Guidance. Efficiency. Empowerment.
+    </footer>
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const esc = value => String(value ?? "").replace(
+    /[&<>"']/g,
+    c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]
+);
+
+$("year").textContent = new Date().getFullYear();
+
+/* ==============================
+   LOCAL DATA
+================================ */
+
+let data;
+
+try {
+    data = JSON.parse(
+        localStorage.getItem("pr-demo-v1")
+    ) || {};
+} catch {
+    data = {};
+}
+
+data.profile ??= {};
+data.records ??= {};
+data.usage ??= 0;
+
+const month = new Date().toISOString().slice(0, 7);
+
+if (data.month !== month) {
+    data.month = month;
+    data.usage = 0;
+}
+
+function save() {
+    try {
+        localStorage.setItem(
+            "pr-demo-v1",
+            JSON.stringify(data)
+        );
+        return true;
+    } catch {
+        alert("Your browser could not save the record.");
+        return false;
+    }
+}
+
+/* ==============================
+   EMBEDDED BRAND ILLUSTRATIONS
+================================ */
+
+function illustration(type) {
+
+    const background = `
+        <rect width="400" height="200"
+            rx="16" fill="#EDF2EC"/>
+        <circle cx="320" cy="52" r="70"
+            fill="#DCE9DF"/>
+        <path d="M0 174Q100 140 200 174T400 160V200H0"
+            fill="#D4E2D8"/>
+    `;
+
+    const drawings = {
+
+        hero: `
+            <rect x="98" y="28" width="204" height="142"
+                rx="12" fill="white" stroke="#B7CBBD"/>
+            <rect x="116" y="45" width="168" height="18"
+                rx="5" fill="#244B40"/>
+            <path d="M126 85H211M126 110H211M126 135H211"
+                stroke="#B7CBBD" stroke-width="8"
+                stroke-linecap="round"/>
+            <path d="M235 84L243 92L258 75
+                     M235 109L243 117L258 100
+                     M235 134L243 142L258 125"
+                fill="none" stroke="#568873"
+                stroke-width="5" stroke-linecap="round"/>
+            <circle cx="303" cy="151" r="27" fill="#244B40"/>
+            <path d="M290 151L299 160L315 141"
+                stroke="white" stroke-width="5"
+                fill="none" stroke-linecap="round"/>
+        `,
+
+        tender: `
+            <rect x="112" y="26" width="132" height="146"
+                rx="10" fill="white" stroke="#A9C4B2"/>
+            <path d="M132 55H222M132 78H222
+                     M132 101H197M132 124H177"
+                stroke="#9BB7A5" stroke-width="7"
+                stroke-linecap="round"/>
+            <circle cx="248" cy="120" r="35"
+                fill="#DCE9DF" stroke="#244B40"
+                stroke-width="7"/>
+            <path d="M273 145L303 175"
+                stroke="#244B40" stroke-width="10"
+                stroke-linecap="round"/>
+        `,
+
+        bid: `
+            <rect x="135" y="25" width="130" height="150"
+                rx="10" fill="white" stroke="#A9C4B2"/>
+            <path d="M158 65H234M158 90H234M158 115H208"
+                stroke="#A9C4B2" stroke-width="7"
+                stroke-linecap="round"/>
+            <circle cx="260" cy="145" r="30" fill="#244B40"/>
+            <path d="M246 145L256 155L274 134"
+                stroke="white" stroke-width="5"
+                fill="none" stroke-linecap="round"/>
+        `,
+
+        delivery: `
+            <rect x="65" y="65" width="170" height="84"
+                rx="8" fill="#568873"/>
+            <path d="M235 88H290L329 127V149H235Z"
+                fill="#244B40"/>
+            <path d="M249 99H284L309 126H249Z"
+                fill="#E5EFE9"/>
+            <circle cx="116" cy="151" r="19" fill="#26332F"/>
+            <circle cx="280" cy="151" r="19" fill="#26332F"/>
+            <circle cx="116" cy="151" r="8" fill="#DCE9DF"/>
+            <circle cx="280" cy="151" r="8" fill="#DCE9DF"/>
+            <path d="M92 88H208M92 108H172"
+                stroke="#DCE9DF" stroke-width="6"
+                stroke-linecap="round"/>
+        `,
+
+        assistant: `
+            <rect x="78" y="42" width="180" height="91"
+                rx="18" fill="#244B40"/>
+            <path d="M110 130V155L140 130" fill="#244B40"/>
+            <path d="M106 72H226M106 95H196"
+                stroke="#E5EFE9" stroke-width="7"
+                stroke-linecap="round"/>
+            <rect x="205" y="112" width="120" height="52"
+                rx="14" fill="white" stroke="#B7CBBD"/>
+            <path d="M226 138H304"
+                stroke="#568873" stroke-width="7"
+                stroke-linecap="round"/>
+        `,
+
+        growth: `
+            <rect x="95" y="115" width="50" height="55"
+                rx="5" fill="#B5D0C0"/>
+            <rect x="175" y="80" width="50" height="90"
+                rx="5" fill="#568873"/>
+            <rect x="255" y="40" width="50" height="130"
+                rx="5" fill="#244B40"/>
+            <path d="M90 90L170 45L220 55L300 15"
+                fill="none" stroke="#C6A46C"
+                stroke-width="5" stroke-linecap="round"/>
+        `
+    };
+
+    return `
+        <svg viewBox="0 0 400 200"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true">
+            ${background}
+            ${drawings[type] || drawings.hero}
+        </svg>
+    `;
+}
+
+/* ==============================
+   NAVIGATION
+================================ */
+
+const pages = [
+    "Overview",
+    "Assistant",
+    "Business profile",
+    "Tender opportunities",
+    "Bid workspace",
+    "Awarded contracts",
+    "Delivery preparation",
+    "Supplier performance",
+    "Financial administration",
+    "Document register",
+    "Calendar & reminders",
+    "Learning centre",
+    "Membership & orders",
+    "Founder overview"
+];
+
+const iconPaths = [
+    "M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z",
+    "M4 4H20V16H10L4 21Z M8 8H16M8 12H13",
+    "M4 21V3H20V21M8 7H10M14 7H16M8 11H10M14 11H16M10 21V16H14V21",
+    "M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3M15 15L21 21",
+    "M5 3H19V21H5ZM8 12L11 15L16 9",
+    "M3 7H21V21H3ZM8 7V3H16V7",
+    "M2 5H15V17H2ZM15 9H19L22 13V17H15M7 17V20M18 17V20",
+    "M3 21V3M3 21H21M7 16L12 10L16 13L21 5",
+    "M3 5H21V19H3ZM3 9H21M7 15H12",
+    "M3 6H10L12 9H21V20H3Z",
+    "M3 5H21V21H3ZM7 2V8M17 2V8M3 11H21",
+    "M3 4H10L12 6L14 4H21V20H14L12 22L10 20H3Z",
+    "M3 5H21V19H3ZM3 10H21",
+    "M4 21V12H8V21M10 21V7H14V21M16 21V3H20V21"
+];
+
+function navIcon(index) {
+    return `
+        <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true">
+            <path d="${iconPaths[index]}"/>
+        </svg>
+    `;
+}
+
+let current = "Overview";
+
+function go(page) {
+    if (!pages.includes(page)) return;
+    current = page;
+    render();
+    window.scrollTo(0, 0);
+}
+
+function button(text, page) {
+    return `
+        <button class="primary" onclick="go('${page}')">
+            ${esc(text)}
+        </button>
+    `;
+}
+
+function card(title, content) {
+    return `
+        <section class="card">
+            <h3>${title}</h3>
+            ${content}
+        </section>
+    `;
+}
+
+function field(name, value = "", type = "text") {
+    return `
+        <label>
+            ${esc(name)}
+            <input name="${esc(name)}"
+                type="${type}" value="${esc(value)}">
+        </label>
+    `;
+}
+
+/* ==============================
+   WORKSPACE RECORDS
+================================ */
+
+const specs = {
+
+    "Tender opportunities": [
+        [
+            ["Tender title"],
+            ["Buyer"],
+            ["Closing date", "date"],
+            ["Official source URL", "url"]
+        ],
+        "Organise suitable opportunities from official sources. The live tender feed is not connected."
+    ],
+
+    "Bid workspace": [
+        [
+            ["Requirement"],
+            ["Source page"],
+            ["Evidence required"],
+            ["Status"]
+        ],
+        "Understand each requirement, trace it to the original document and prepare the correct supporting evidence."
+    ],
+
+    "Awarded contracts": [
+        [
+            ["Contract title"],
+            ["Buyer"],
+            ["Contract value", "number"],
+            ["Delivery deadline", "date"],
+            ["Authorisation status"]
+        ],
+        "Confirm the signed contract or purchase order before committing expenditure."
+    ],
+
+    "Delivery preparation": [
+        [
+            ["Milestone"],
+            ["Owner"],
+            ["Due date", "date"],
+            ["Dependency"],
+            ["Evidence of completion"]
+        ],
+        "Work backwards from your delivery deadline. Confirm resources, funding, quality and acceptance requirements."
+    ],
+
+    "Supplier performance": [
+        [
+            ["Contract"],
+            ["Performance measure"],
+            ["Evidence"],
+            ["Improvement action"]
+        ],
+        "Build a private, evidence-based record of your reliability, quality and continuous improvement."
+    ],
+
+    "Financial administration": [
+        [
+            ["Reference"],
+            ["Document type (PO/POD/GRV/invoice)"],
+            ["Amount", "number"],
+            ["Due date", "date"],
+            ["Status"]
+        ],
+        "Track the journey from purchase order to delivery, invoicing and payment."
+    ],
+
+    "Document register": [
+        [
+            ["Document name"],
+            ["Expiry date", "date"],
+            ["Status"]
+        ],
+        "Keep track of document names and expiry dates. Do not enter confidential information in this local preview."
+    ],
+
+    "Calendar & reminders": [
+        [
+            ["Milestone"],
+            ["Due date", "date"],
+            ["Action"]
+        ],
+        "Organise your important dates. Email and WhatsApp sending are not connected yet."
+    ]
+};
+
+function recordPage(fields, description) {
+
+    const rows = data.records[current] || [];
+
+    return `
+        <p class="muted">${description}</p>
+
+        ${card("Add a record", `
+            <form id="record">
+                ${fields.map(f =>
+                    field(f[0], "", f[1] || "text")
+                ).join("")}
+                <button class="primary">Save record</button>
+            </form>
+        `)}
+
+        <h2>Your records</h2>
+
+        ${rows.length ? rows.map((record, index) =>
+            card(
+                esc(Object.values(record)[0]),
+                Object.entries(record).map(([key, value]) => `
+                    <div class="record-row">
+                        <small>${esc(key)}</small>
+                        ${esc(value)}
+                    </div>
+                `).join("") + `
+                    <p>
+                        <button class="secondary"
+                            onclick="removeRecord(${index})">
+                            Remove record
+                        </button>
+                    </p>
+                `
+            )
+        ).join("") : `
+            <div class="card">
+                <p class="muted">No records yet.</p>
+                <p>Your organised workspace starts here.</p>
+            </div>
+        `}
+    `;
+}
+
+function removeRecord(index) {
+    if (!confirm("Remove this record?")) return;
+    data.records[current].splice(index, 1);
+    save();
+    render();
+}
+
+/* ==============================
+   CUSTOMER DASHBOARD
+================================ */
+
+function overview() {
+
+    const name = data.profile["Business name"];
+
+    const modules = [
+        [
+            "Tender opportunities",
+            "tender",
+            "Discover opportunities and organise your next business move."
+        ],
+        [
+            "Bid workspace",
+            "bid",
+            "Prepare accurate, structured and compliant bid documentation."
+        ],
+        [
+            "Delivery preparation",
+            "delivery",
+            "Turn awarded contracts into successful deliveries."
+        ],
+        [
+            "Assistant",
+            "assistant",
+            "Build your procurement knowledge with practical guidance."
+        ]
+    ];
+
+    return `
+        <section class="hero">
+            <div class="hero-copy">
+                <span class="eyebrow">CLARITY STARTS HERE</span>
+
+                <h2>
+                    Welcome${name ? ", " + esc(name) : ""}.
+                </h2>
+
+                <p>
+                    Focus on growing your business.
+                    We help you stay prepared, organised
+                    and confident throughout your procurement journey.
+                </p>
+
+                ${button(
+                    name ? "View business profile" :
+                    "Complete business profile",
+                    "Business profile"
+                )}
+            </div>
+
+            <div class="hero-art">
+                ${illustration("hero")}
+            </div>
+        </section>
+
+        <div class="grid">
+
+            ${card("Tender opportunities", `
+                <div class="stat">
+                    ${(data.records["Tender opportunities"] || []).length}
+                </div>
+                <small>Saved opportunities</small>
+            `)}
+
+            ${card("Awarded contracts", `
+                <div class="stat">
+                    ${(data.records["Awarded contracts"] || []).length}
+                </div>
+                <small>Contracts in your workspace</small>
+            `)}
+
+            ${card("Important dates", `
+                <div class="stat">
+                    ${(data.records["Calendar & reminders"] || []).length}
+                </div>
+                <small>Recorded milestones</small>
+            `)}
+
+        </div>
+
+        <h2>How can we help you today?</h2>
+
+        <div class="grid">
+            ${modules.map(([page, art, description]) => `
+                <section class="card module-card">
+                    <div class="module-art">
+                        ${illustration(art)}
+                    </div>
+                    <h3>${page}</h3>
+                    <p>${description}</p>
+                    ${button("Open workspace", page)}
+                </section>
+            `).join("")}
+        </div>
+
+        ${card("Your free membership", `
+            <p>
+                You have ${Math.max(0, 10 - data.usage)}
+                of 10 demonstration enquiries remaining.
+            </p>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                    style="width:${Math.min(100, data.usage * 10)}%">
+                </div>
+            </div>
+
+            <p class="muted">
+                Your existing workspace remains accessible
+                when your free allowance ends.
+            </p>
+
+            ${button("Explore membership", "Membership & orders")}
+        `)}
+    `;
+}
+
+/* ==============================
+   BUSINESS PROFILE
+================================ */
+
+function profilePage() {
+
+    const fields = [
+        "Business name",
+        "Industry",
+        "Capabilities",
+        "Experience",
+        "Operating region",
+        "Business objectives"
+    ];
+
+    return `
+        <p class="muted">
+            Understanding your business is the first step
+            towards meaningful procurement guidance.
+        </p>
+
+        ${card("Understand your business", `
+            <form id="profile">
+                ${fields.map(name =>
+                    field(name, data.profile[name])
+                ).join("")}
+
+                <button class="primary">Save business profile</button>
+            </form>
+        `)}
+    `;
+}
+
+/* ==============================
+   PROCUREMENT ASSISTANT
+================================ */
+
+function assistantPage() {
+
+    return card("Your procurement companion", `
+
+        <div class="module-art">
+            ${illustration("assistant")}
+        </div>
+
+        <p>
+            Learn how to make better procurement decisions
+            while developing your business capabilities.
+        </p>
+
+        <p class="notice">
+            Rule-based guidance preview.
+            The intelligent AI service is not connected yet.
+        </p>
+
+        <small>
+            ${data.usage} of 10 demonstration enquiries used this month.
+        </small>
+
+        <div class="progress-track">
+            <div class="progress-fill"
+                style="width:${Math.min(100, data.usage * 10)}%">
+            </div>
+        </div>
+
+        ${data.usage >= 10 ? `
+
+            <h3>You have reached your free allowance.</h3>
+
+            <p>
+                Your existing work remains accessible.
+                Explore a membership that suits your business.
+            </p>
+
+            ${button("Explore plans", "Membership & orders")}
+
+        ` : `
+
+            <label>
+                What would you like guidance on?
+                <select id="topic">
+                    <option>Bid preparation</option>
+                    <option>Contract delivery</option>
+                    <option>Supplier performance</option>
+                    <option>Financial administration</option>
+                    <option>Document compliance</option>
+                </select>
+            </label>
+
+            <button class="primary" onclick="guide()">
+                Get guidance
+            </button>
+
+        `}
+
+        <div id="answer" class="answer" aria-live="polite"></div>
+    `);
+}
+
+function guide() {
+
+    if (data.usage >= 10 || !$("topic")) return;
+
+    const topic = $("topic").value;
+
+    const guidance = {
+
+        "Bid preparation":
+            "Identify all mandatory requirements. Record their source pages, supporting evidence and signature instructions. Set an internal deadline before the official closing date.",
+
+        "Contract delivery":
+            "Verify the contract authorisation. Confirm funding, stock, personnel and logistics. Work backwards from the delivery deadline and identify the evidence required for acceptance.",
+
+        "Supplier performance":
+            "Track timeliness, quality, communication and contractual compliance. Record evidence and corrective actions. Communicate delivery risks early.",
+
+        "Financial administration":
+            "Reconcile your purchase order, proof of delivery, goods receipt and invoice. Confirm acceptance requirements and track outstanding payments.",
+
+        "Document compliance":
+            "Use the original tender instructions as your source of truth. Check document validity, required signatures, mandatory attachments and any published amendments."
+    };
+
+    data.usage++;
+    save();
+    render();
+
+    $("answer").textContent = guidance[topic];
+}
+
+/* ==============================
+   LEARNING CENTRE
+================================ */
+
+function learningPage() {
+
+    const lessons = [
+        [
+            "Become an effective bidder",
+            "bid",
+            "Read mandatory instructions carefully and trace every supporting document to its corresponding requirement."
+        ],
+        [
+            "Prepare for successful delivery",
+            "delivery",
+            "Confirm contractual authority, resources, supplier availability and cash flow before mobilisation."
+        ],
+        [
+            "Build financial orderliness",
+            "tender",
+            "Maintain accurate delivery evidence and reconcile acceptance documents before invoicing."
+        ],
+        [
+            "Become a reliable supplier",
+            "growth",
+            "Communicate risks early, document corrective actions and continuously improve your performance."
+        ],
+        [
+            "Collaborate professionally",
+            "assistant",
+            "Use approved clarification channels. Identify practical improvements without compromising procurement fairness or mandatory requirements."
+        ]
+    ];
+
+    return `
+        <p class="muted">
+            Develop practical skills that help you become
+            a confident bidder and dependable supplier.
+        </p>
+
+        <div class="grid">
+            ${lessons.map(([title, art, text]) => `
+                <section class="card">
+                    <div class="module-art">
+                        ${illustration(art)}
+                    </div>
+                    <h3>${title}</h3>
+                    <p>${text}</p>
+                </section>
+            `).join("")}
+        </div>
+    `;
+}
+
+/* ==============================
+   MEMBERSHIP AND SERVICES
+================================ */
+
+function membershipPage() {
+
+    const plans = [
+        ["Free", "R0", "Explore procurement guidance and your business workspace."],
+        ["Essential", "R199/month", "For emerging businesses developing procurement readiness."],
+        ["Professional", "R399/month", "For active bidders managing multiple opportunities."],
+        ["Supplier", "R799/month", "For businesses managing contracts and supplier performance."]
+    ];
+
+    const services = [
+        ["Business readiness", "R450"],
+        ["Guided bid", "R850"],
+        ["Professional bid support", "R1,650"],
+        ["Contract mobilisation", "From R2,500"],
+        ["JV guidance", "From R3,500"],
+        ["Specialist consultancy", "From R5,500"]
+    ];
+
+    return `
+
+        <p class="muted">
+            Choose the level of guidance and convenience
+            that suits your business.
+        </p>
+
+        <p class="notice">
+            Proposed pricing. Payment processing,
+            subscriptions and service orders are not connected.
+        </p>
+
+        <h2>Memberships</h2>
+
+        <div class="grid">
+            ${plans.map(([name, price, description]) =>
+                card(name, `
+                    <div class="stat">${price}</div>
+                    <p>${description}</p>
+                `)
+            ).join("")}
+        </div>
+
+        <h2>Professional services</h2>
+
+        <div class="grid">
+            ${services.map(([name, price]) =>
+                card(name, `<div class="stat">${price}</div>`)
+            ).join("")}
+        </div>
+    `;
+}
+
+/* ==============================
+   FOUNDER OVERVIEW
+================================ */
+
+function founderPage() {
+
+    return `
+
+        <p class="notice">
+            Local workspace demonstration only.
+            No customer accounts or live revenue data are connected.
+        </p>
+
+        ${card("Workspace activity", `
+            ${Object.entries(data.records).map(([key, records]) => `
+                <div class="record-row">
+                    ${esc(key)}: ${records.length}
+                </div>
+            `).join("") || "<p>No activity recorded yet.</p>"}
+        `)}
+
+        ${card("Assistant activity", `
+            <div class="stat">${data.usage}</div>
+            <small>Local enquiries used this month</small>
+        `)}
+    `;
+}
+
+/* ==============================
+   MAIN RENDER ENGINE
+================================ */
+
+function render() {
+
+    $("nav").innerHTML = pages.map((page, index) => `
+        <button
+            class="${page === current ? "active" : ""}"
+            ${page === current ? 'aria-current="page"' : ""}
+            onclick="go('${page}')">
+            ${navIcon(index)}
+            ${page}
+        </button>
+    `).join("");
+
+    let html = `<h1>${current}</h1>`;
+
+    if (specs[current]) {
+        html += recordPage(...specs[current]);
+    } else {
+
+        switch (current) {
+
+            case "Overview":
+                html += overview();
+                break;
+
+            case "Business profile":
+                html += profilePage();
+                break;
+
+            case "Assistant":
+                html += assistantPage();
+                break;
+
+            case "Learning centre":
+                html += learningPage();
+                break;
+
+            case "Membership & orders":
+                html += membershipPage();
+                break;
+
+            case "Founder overview":
+                html += founderPage();
+                break;
+        }
+    }
+
+    $("view").innerHTML = html;
+
+    if ($("profile")) {
+
+        $("profile").onsubmit = event => {
+
+            event.preventDefault();
+
+            data.profile = Object.fromEntries(
+                new FormData(event.target)
+            );
+
+            save();
+            go("Overview");
+        };
+    }
+
+    if ($("record")) {
+
+        $("record").onsubmit = event => {
+
+            event.preventDefault();
+
+            const record = Object.fromEntries(
+                new FormData(event.target)
+            );
+
+            if (!Object.values(record)[0].trim()) {
+                alert("Please complete the first field.");
+                return;
+            }
+
+            (data.records[current] ??= []).push(record);
+
+            save();
+            render();
+        };
+    }
+}
+
+render();
+
+</script>
+
+</body>
+</html>
